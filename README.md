@@ -1,6 +1,13 @@
-# Companion repository: Measuring Counseling Interaction Patterns Across Human–Human and Human–LLM Dialogues
+# Supplementary Material: [supplementary_material.pdf](supplementary_material.pdf)
 
-Anonymized companion repository for a LAK 2027 Research Track submission (Journal of Learning Analytics format).
+The Supplementary Material cited in the paper is the file `supplementary_material.pdf` in the top folder of this repository.
+
+# Companion repository: Do LLM-Simulated Clients Behave Like Real Clients? Evidence From Counseling Training
+
+Companion repository for a paper accepted at the LAK 2027 Research Track, to appear in the Journal of Learning Analytics.
+
+Authors: Eric Rudolph, Philipp Steigerwald, Mara Stieler, Robert Lehmann, and Jens Albrecht (Technische Hochschule Nürnberg Georg Simon Ohm).
+
 It contains the Supplementary Material referenced from the main text, the two roleplay corpora with personal data masked and OnCoCo labels attached, the prompt templates of the simulated client, the analysis code that produced every table and figure in the paper, and the aggregated result tables the code writes.
 
 It does **not** contain the real-counseling conversations (HH real), survey responses, or classifier weights. See [Data availability](#data-availability).
@@ -9,7 +16,7 @@ It does **not** contain the real-counseling conversations (HH real), survey resp
 
 | Path | What it is |
 |---|---|
-| `supplementary_material.pdf` | Supplementary Material (Tables S1–S31, Figures S1–S11, Sections S1–S12) as cited in the main text |
+| `supplementary_material.pdf` | Supplementary Material (Tables S1–S33, Figures S1–S11, Sections S1–S13) as cited in the main text |
 | `oncoco_supplementary.tex`, `JLA_article.cls`, `header.png` | LaTeX source of the supplement; compiles from the repository root (see [Building the supplement](#building-the-supplement)) |
 | `data/conversations/hh_roleplay_chat.jsonl` | 68 human–human roleplay chats (trainee counselor, trainee playing a persona), masked, labelled |
 | `data/conversations/h_llm_roleplay_chat.jsonl` | 414 human–LLM roleplay chats (trainee counselor, LLM-simulated client), masked, labelled |
@@ -59,6 +66,14 @@ One JSON object per line, one line per conversation:
 Quality filter and counts are those of the paper: 11 of 425 H-LLM conversations were dropped by the manual quality review (`analysis/quality_review/`), 414 remain; HH roleplay has 68.
 
 ### How personal data was masked
+
+The three corpora were anonymized in different ways.
+
+* **HH real** was anonymized by hand by the counseling service before it passed the conversations to the research institute. The service followed its own anonymization guidelines. Names and diagnoses were neutralized, dates were removed, and counselor names were changed. HH real is not released.
+* **HH roleplay** was anonymized by hand before this study.
+* **H-LLM** had not been anonymized before.
+
+The automatic masking described below ran over the two released corpora. In the HH roleplay corpus it replaced 100 strings in 86 of 2,723 messages, mostly names in greetings and introductions. In the H-LLM corpus it replaced 864 strings in 762 of 15,165 messages.
 
 `scripts/release/redact_corpus.py` runs the open-weights token classifier **openai/privacy-filter** (Apache 2.0, https://huggingface.co/openai/privacy-filter) over every conversation and replaces detected spans by typed placeholders: `<PRIVATE_PERSON>`, `<PRIVATE_DATE>`, `<PRIVATE_ADDRESS>`, `<PRIVATE_EMAIL>`, `<PRIVATE_PHONE>`, `<PRIVATE_URL>`, `<ACCOUNT_NUMBER>`, `<SECRET>`. The OnCoCo span offsets are shifted through every replacement, so labels still align.
 
@@ -123,7 +138,7 @@ Several CSVs also carry rows for e-mail counseling conditions (`*_mail`) that an
 
 ## Data availability
 
-The two roleplay corpora are released here in masked form (see above). The third condition, HH real, consists of archived conversations of a real online-counseling service with real help-seekers and cannot be released under the consent obtained, even in masked form. The acceptance surveys are anonymous course-level aggregates and are released only as the per-course numbers in `results/tables/oncoco_tam_*.csv`.
+The two roleplay corpora are released here in masked form (see above). The third condition, HH real, consists of archived conversations of a real online-counseling service with real help-seekers and is not released. The acceptance surveys are anonymous course-level aggregates and are released only as the per-course numbers in `results/tables/oncoco_tam_*.csv`.
 
 Analyses that use HH real as reference (every between-condition distance, the noise band, the HMM for HH real) therefore cannot be re-run from this repository alone; the aggregated CSVs carry their outputs. Analyses within or between the two roleplay conditions can.
 
@@ -148,8 +163,8 @@ pdflatex -interaction=nonstopmode oncoco_supplementary.tex
 
 The included `supplementary_material.pdf` is the output of exactly that command on the committed sources.
 
-## Notes for reviewers
+## Notes for readers
 
 * The S-numbers cited in the main text (Table S1, Figure S4, Section S5, ...) refer to the numbering inside `supplementary_material.pdf`.
 * Random seeds are fixed inside the scripts. Bootstrap and permutation counts are those stated in the paper (20,000 conversation-level resamples for the proximity gap, 1,000 split-half draws for the noise band, 2,000 for transition FDR).
-* This repository is anonymized for double-blind review. Course, platform, and institution names in file names, scripts, and CSV cells have been replaced by codes where they could identify the authors. Paths and scheduler settings of the GPU cluster are placeholders (`<scratch>`, `<partition>`, `<qos>`).
+* Course, platform, and institution names in file names, scripts, and CSV cells were replaced by codes for the double-blind review. The codes remain in place. Paths and scheduler settings of the GPU cluster are placeholders (`<scratch>`, `<partition>`, `<qos>`).

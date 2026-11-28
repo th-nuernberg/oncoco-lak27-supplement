@@ -35,12 +35,12 @@ CONDITIONS = [
 ]
 
 # --- geometry (cm)
-W_TOTAL, H_TOTAL = 13.05, 4.85
+W_TOTAL, H_TOTAL = 13.05, 5.20
 PW = 4.15
 GAP = (W_TOTAL - 3 * PW) / 2
-P_OPEN, P_CLAR, P_THIRD = (2.20, 3.32), (1.45, 1.92), (3.20, 1.92)
+P_OPEN, P_CLAR, P_THIRD = (2.20, 3.67), (1.45, 2.27), (3.20, 2.27)
 R0 = 0.88                      # radius at occupancy 1.0; area is proportional
-BAR_X0, BAR_X1, BAR_Y, BAR_H = 0.22, 3.93, 0.70, 0.18
+BAR_X0, BAR_X1, BAR_Y, BAR_H = 0.22, 3.93, 1.05, 0.18
 ARROW_PT_PER_PROB = 40.0       # linear, through the origin: width honors the ratio
 
 
@@ -137,10 +137,6 @@ def main() -> None:
             rf" (0,0) rectangle ({PW:.2f},{H_TOTAL:.2f});")
         add(r"  \node[anchor=west, font=\small\bfseries, text=" + col + r", inner sep=0pt]"
             rf" at (0.22,{H_TOTAL - 0.38:.2f}) {{{title}}};")
-        n_obs_tex = f"{n_obs:,}".replace(",", "{,}")
-        add(r"  \node[anchor=west, font=\fontsize{5.0}{5.8}\selectfont, text=cMute, inner sep=0pt]"
-            rf" at (0.22,{H_TOTAL - 0.62:.2f})"
-            rf" {{{n_seq} conv.\,\textbullet\,{n_obs_tex} spans}};")
 
         rad = {s: R0 * (occ[(key, s)] ** 0.5) for s in (o, c, t)}
 
@@ -239,8 +235,8 @@ def main() -> None:
         add(r"  \node[anchor=west, font=\fontsize{4.8}{5.6}\selectfont, text=cMute, inner sep=0pt]"
             rf" at ({BAR_X0:.2f},{BAR_Y + BAR_H + 0.15:.2f}) {{Opening\,\textbar\,Clarify\,\textbar\,"
             rf"{third_name}}};")
-        add(r"  \node[anchor=west, font=\fontsize{4.8}{5.6}\selectfont, text=cMute, inner sep=0pt,"
-            rf" align=left, text width={PW - 0.44:.2f}cm] at (0.22,{BAR_Y - 0.30:.2f})"
+        add(r"  \node[anchor=north west, font=\fontsize{6.0}{7.0}\selectfont, text=cInk, inner sep=0pt,"
+            rf" align=left, text width={PW - 0.44:.2f}cm] at (0.22,{BAR_Y - 0.12:.2f})"
             rf" {{Phase 3 is a {kind}, led by {comp}}};")
         add(r"  \end{scope}")
 

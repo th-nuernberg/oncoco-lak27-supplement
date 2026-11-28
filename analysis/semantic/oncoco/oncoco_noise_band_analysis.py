@@ -214,14 +214,23 @@ def count_matrix(conv_labels: Dict[str, List[str]], label_index: Dict[str, int])
     return ids, mat
 
 
-def split_half_band(ref_mat: np.ndarray, n_splits: int, rng: np.random.Generator) -> np.ndarray:
+def split_half_band(ref_mat: np.ndarray, n_splits: int, rng: np.random.Generator) -> Tuple[np.ndarray, np.ndarray]:
+    """JSD and Cramer's V between two random halves of the reference, on the same splits.
+
+    V is computed on the same permutations as JSD, so adding it consumes no extra
+    random draws and leaves every JSD figure unchanged.
+    """
     n = ref_mat.shape[0]
     half = n // 2
     vals = np.empty(n_splits)
+    v_vals = np.empty(n_splits)
     for b in range(n_splits):
         perm = rng.permutation(n)
-        vals[b] = js_distance(ref_mat[perm[:half]].sum(axis=0), ref_mat[perm[half:]].sum(axis=0))
-    return vals
+        a = ref_mat[perm[:half]].sum(axis=0)
+        c = ref_mat[perm[half:]].sum(axis=0)
+        vals[b] = js_distance(a, c)
+        v_vals[b] = cramers_v(a, c)
+    return vals, v_vals
 
 
 def size_matched_null(
@@ -259,7 +268,7 @@ def noise_band_analysis(rows: List[Dict], args: argparse.Namespace) -> pd.DataFr
             jsd_rp = js_distance(comp_counts, ref_counts)
             v = cramers_v(comp_counts, ref_counts)
 
-            band = split_half_band(ref_mat, args.n_splits, rng)
+            band, v_band = split_half_band(ref_mat, args.n_splits, rng)
             pctl = float((band < jsd_rp).mean()) * 100.0
 
             nm = size_matched_null(ref_mat, comp_mat.shape[0], ref_mat.shape[0], args.n_null, rng)
@@ -280,6 +289,8 @@ def noise_band_analysis(rows: List[Dict], args: argparse.Namespace) -> pd.DataFr
                     "nm_p95": round(nm_p95, 4),
                     "exceeds_nm_p95": bool(jsd_rp > nm_p95),
                     "cramers_v": round(v, 3),
+                    "v_band_mean": round(float(v_band.mean()), 3),
+                    "v_band_p95": round(float(np.percentile(v_band, 95)), 3),
                 }
             )
             print(records[-1])
@@ -421,16 +432,17 @@ def write_band_tex(df: pd.DataFrame, path: Path) -> None:
         "HH_CAIA_mail": "HH+assistant mail",
     }
     lines = [
-        "\\begin{tabular}{llrrrrr}",
+        "\\begin{tabular}{llrrrrrrr}",
         "\\toprule",
-        "Comparison & Role & JSD & Band mean & Band P95 & nm-P95 & $V$ \\\\",
+        "Comparison & Role & JSD & Band mean & Band P95 & nm-P95 & $V$ & $V$ band mean & $V$ band P95 \\\\",
         "\\midrule",
     ]
     for _, r in df.iterrows():
         comp = pretty.get(r["comparison"], r["comparison"]).replace("_", " ")
         lines.append(
             f"{comp} & {r['speaker']} & {r['jsd_rp']:.3f} & {r['band_mean']:.3f} & "
-            f"{r['band_p95']:.3f} & {r['nm_p95']:.3f} & {r['cramers_v']:.2f} \\\\"
+            f"{r['band_p95']:.3f} & {r['nm_p95']:.3f} & {r['cramers_v']:.2f} & "
+            f"{r['v_band_mean']:.2f} & {r['v_band_p95']:.2f} \\\\"
         )
     lines += ["\\bottomrule", "\\end{tabular}"]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")

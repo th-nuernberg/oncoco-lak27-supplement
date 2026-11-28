@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """LaTeX tables for the prompt-replay experiment (paper RQ3 and supplement).
 
-Reads results/tables/oncoco_prompt_replay.csv (span unit), oncoco_prompt_replay_message.csv
+Reads results/tables/oncoco_prompt_replay.csv (span unit), oncoco_prompt_replay_sentence.csv
+(sentence unit, the span script run on the regex-sentence corpus), oncoco_prompt_replay_message.csv
 (message unit) and oncoco_phase_transition_test.csv (turn-level phase test) and writes
   results/tables/oncoco_prompt_replay_paper.tex        main-text table: human references + O, B, C, D, G
-  results/tables/oncoco_prompt_replay_supplement.tex   all arms, span and message JSD
+  results/tables/oncoco_prompt_replay_supplement.tex   all arms, span, sentence and message JSD
   results/tables/oncoco_phase_transition_test.tex      client-led phase moves per group
 """
 from __future__ import annotations
@@ -66,6 +67,7 @@ def f3(v) -> str:
 
 def main() -> None:
     span = pd.read_csv(T / "oncoco_prompt_replay.csv").set_index("group")
+    sent = pd.read_csv(T / "oncoco_prompt_replay_sentence.csv").set_index("group")
     msg = pd.read_csv(T / "oncoco_prompt_replay_message.csv").set_index("group")
     trans = pd.read_csv(T / "oncoco_phase_transition_test.csv")
     entry = {TRANS_NAMES.get(g, g): v for g, v in
@@ -91,14 +93,14 @@ def main() -> None:
     lines += [r"\bottomrule", r"\end{tabular}"]
     (T / "oncoco_prompt_replay_paper.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    # supplement table: all arms, both units
-    lines = [r"\begin{tabular}{lrrrrrrrrr}", r"\toprule",
-             r"Arm & JSD spans [95\% CI] & JSD messages [95\% CI] & $V$ & Problem d1 & Solution & Req.\ conv. & Rej.\ conv. & Neg:Pos & Words \\",
+    # supplement table: all arms, three units
+    lines = [r"\begin{tabular}{lrrrrrrrrrr}", r"\toprule",
+             r"Arm & JSD spans [95\% CI] & JSD sentences [95\% CI] & JSD messages [95\% CI] & $V$ & Problem d1 & Solution & Req.\ conv. & Rej.\ conv. & Neg:Pos & Words \\",
              r"\midrule"]
     for g in ALL_ROWS:
-        r, m = span.loc[g], msg.loc[g]
+        r, s, m = span.loc[g], sent.loc[g], msg.loc[g]
         v = "" if pd.isna(r["cramers_v"]) else f"{r['cramers_v']:.2f}"
-        lines.append(f"{label(g)} & {ci(r, 'jsd_real')} & {ci(m, 'jsd_real')} & {v} & {f3(r['problem_d1'])} & "
+        lines.append(f"{label(g)} & {ci(r, 'jsd_real')} & {ci(s, 'jsd_real')} & {ci(m, 'jsd_real')} & {v} & {f3(r['problem_d1'])} & "
                      f"{f3(r['solution_pooled'])} & {pct(r['share_conv_request'])} & {pct(r['share_conv_rejection'])} & "
                      f"{r['neg_pos_ratio']:.2f} & {r['median_words']:.0f} \\\\")
         if g == "HH_roleplay_chat":

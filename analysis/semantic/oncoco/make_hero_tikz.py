@@ -274,7 +274,7 @@ parts.append(r"""
        {{Counselor side}};
   \node[anchor=north west, font={T}, text=cMute, align=left, inner sep=0pt, text width=3.9cm]
        at ({sx0:.2f},{lab2:.2f})
-       {{both distances exceed real counseling's noise band; the conditions separate on the client side}};
+       {{Both distances exceed real counseling's noise band. The conditions separate on the client side.}};
   \fill[cReal!7] ({sx0:.2f},{y0:.2f}) rectangle ({bandx:.3f},{y1:.2f});
   \fill[pattern=north east lines, pattern color=cReal!45] ({sx0:.2f},{y0:.2f}) rectangle ({bandx:.3f},{y1:.2f});
   \draw[cReal!45, line width=0.45pt, dash pattern=on 1.6pt off 1.4pt]

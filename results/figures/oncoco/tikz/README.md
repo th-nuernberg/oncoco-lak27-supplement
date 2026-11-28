@@ -9,7 +9,7 @@ Both are `standalone` documents, compiled to PDF and included with
 | `hero_figure.pdf` | result-first hero: the gap, the signature, the convergence | 17.4 × 7.4 cm |
 | `pipeline_figure.pdf` | Figure 2: five-box study pipeline, no embedded numbers (reduced 2026-09 after co-author review) | 17.4 × 4.2 cm |
 | `noise_band_figure.pdf` | Figure 3: every comparison on HH real chat's split-half band, two role panels | 17.4 × 5.05 cm |
-| `hmm_phase_figure.pdf` | Figure 4: three-state HMM phase structure, one panel per chat condition | 13.05 × 4.85 cm |
+| `hmm_phase_figure.pdf` | Figure 4: three-state HMM phase structure, one panel per chat condition | 13.05 × 5.20 cm |
 
 `*_preview.png` are 260 dpi renders for quick viewing, not used by the paper.
 
