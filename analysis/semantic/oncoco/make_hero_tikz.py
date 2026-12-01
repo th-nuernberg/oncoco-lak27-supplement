@@ -362,7 +362,7 @@ parts.append(r"""  \node[anchor=north, font=%s, text=cMute, inner sep=0pt]
        at (%.2f,%.2f) {conversation progress (\%%)};""" % (TINY, (PB[0] + PB[1]) / 2, 0.51))
 
 # ------------------------------------------------------------------ panel 3
-parts.append(panel(PC[0], PC[1], 3, "Course-level convergence",
+parts.append(panel(PC[0], PC[1], 3, "Course-level comparison",
                    r"One course line, three semesters"))
 
 bx0, bx1 = PC[0] + 0.52, PC[1] - 0.42
